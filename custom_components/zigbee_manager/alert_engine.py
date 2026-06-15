@@ -11,6 +11,7 @@ from .const import (
     EVENT_BRIDGE_OFFLINE,
     EVENT_BRIDGE_ONLINE,
     EVENT_DEVICE_HA_MISMATCH,
+    EVENT_DEVICE_JOINED,
     EVENT_DEVICE_NOT_IN_HA,
     EVENT_DEVICE_UNAVAILABLE,
     EVENT_NETWORK_STALE,
@@ -18,10 +19,23 @@ from .const import (
     TELEGRAM_DIGEST_INTERVAL_SECONDS,
 )
 
-# Always delivered immediately (subject to toggle + chat ID).
-CRITICAL_EVENTS: frozenset[str] = frozenset(
+# Delivered immediately (subject to toggle + chat ID), not via digest queue.
+IMMEDIATE_EVENTS: frozenset[str] = frozenset(
+    {
+        EVENT_BRIDGE_OFFLINE,
+        EVENT_BRIDGE_ONLINE,
+        EVENT_NETWORK_STALE,
+        EVENT_DEVICE_JOINED,
+    }
+)
+
+# Show the critical banner in the Telegram message body.
+CRITICAL_BANNER_EVENTS: frozenset[str] = frozenset(
     {EVENT_BRIDGE_OFFLINE, EVENT_BRIDGE_ONLINE, EVENT_NETWORK_STALE}
 )
+
+# Backward-compatible alias for tests and external references.
+CRITICAL_EVENTS = IMMEDIATE_EVENTS
 
 # Per-device alerts while the bridge is down (one bridge alert is enough).
 BRIDGE_INCIDENT_SUPPRESSED_EVENTS: frozenset[str] = frozenset(
@@ -128,7 +142,7 @@ class AlertEngine:
 
     def plan_telegram(self, event_type: str, subject: str) -> TelegramPlan:
         """Decide how to handle a Telegram alert."""
-        if event_type in CRITICAL_EVENTS:
+        if event_type in IMMEDIATE_EVENTS:
             return TelegramPlan(TelegramAction.SEND_CRITICAL)
 
         if self._bridge_incident and event_type in BRIDGE_INCIDENT_SUPPRESSED_EVENTS:
@@ -147,6 +161,11 @@ class AlertEngine:
         items = list(self._digest.values())
         self._digest.clear()
         return items
+
+    def requeue_digest(self, items: list[PendingAlert]) -> None:
+        """Put alerts back after a failed send (preserves dedup keys)."""
+        for alert in items:
+            self.enqueue(alert)
 
     def digest_pending(self) -> int:
         return len(self._digest)

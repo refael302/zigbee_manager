@@ -48,12 +48,12 @@ class TelegramNotifier:
         ha_active: int = 0,
         ha_linked: int = 0,
         critical: bool = False,
-    ) -> None:
+    ) -> bool:
         """Send a formatted alert message to the configured chat."""
         cfg = self._config()
         chat_id = str(cfg.get(CONF_TELEGRAM_CHAT_ID) or "").strip()
         if not chat_id:
-            return
+            return False
         message = format_alert(
             event_type,
             description,
@@ -64,7 +64,7 @@ class TelegramNotifier:
             ha_linked=ha_linked,
             critical=critical,
         )
-        await self._async_deliver(chat_id, message)
+        return await self._async_deliver(chat_id, message)
 
     async def async_send_digest(
         self,
@@ -76,12 +76,12 @@ class TelegramNotifier:
         bridge_online: bool | None = None,
         ha_active: int = 0,
         ha_linked: int = 0,
-    ) -> None:
+    ) -> bool:
         """Send one digest message covering several queued alerts."""
         cfg = self._config()
         chat_id = str(cfg.get(CONF_TELEGRAM_CHAT_ID) or "").strip()
         if not chat_id or not items:
-            return
+            return False
         grouped = group_descriptions_by_type(
             [(item.event_type, item.description) for item in items]
         )
@@ -94,9 +94,9 @@ class TelegramNotifier:
             ha_active=ha_active,
             ha_linked=ha_linked,
         )
-        await self._async_deliver(chat_id, message)
+        return await self._async_deliver(chat_id, message)
 
-    async def _async_deliver(self, chat_id: str, message: str) -> None:
+    async def _async_deliver(self, chat_id: str, message: str) -> bool:
         try:
             await self._hass.services.async_call(
                 "telegram_bot",
@@ -104,5 +104,7 @@ class TelegramNotifier:
                 {"message": message, "target": int(chat_id)},
                 blocking=True,
             )
+            return True
         except Exception as err:  # noqa: BLE001 - never break state updates on notify failure
             _LOGGER.warning("Zigbee Manager: failed to send Telegram alert: %s", err)
+            return False

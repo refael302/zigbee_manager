@@ -47,6 +47,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         data = hass.data[DOMAIN].pop(entry.entry_id, None)
         if data:
             coordinator: ZigbeeManagerCoordinator = data["coordinator"]
+            await coordinator.async_shutdown()
             coordinator.async_shutdown_ha_tracker()
             for unsub in data["unsubs"]:
                 unsub()

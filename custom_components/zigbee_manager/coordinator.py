@@ -41,6 +41,7 @@ from .alert_engine import (
     SuppressReason,
     TelegramAction,
     AlertEngine,
+    CRITICAL_BANNER_EVENTS,
 )
 from .ha_bridge import HaStateTracker, collect_mqtt_entity_ids, refresh_all_ha_status
 from .ha_status import (
@@ -331,7 +332,9 @@ class ZigbeeManagerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         if plan.action == TelegramAction.SEND_CRITICAL:
             await self._deliver_telegram(
-                event_type, description, critical=True
+                event_type,
+                description,
+                critical=event_type in CRITICAL_BANNER_EVENTS,
             )
             return
 
@@ -390,9 +393,8 @@ class ZigbeeManagerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if not items:
                 return
 
-            self._alert_engine.record_send()
             ha_active, ha_linked = self._ha_status_counts()
-            await self.notifier.async_send_digest(
+            sent = await self.notifier.async_send_digest(
                 items,
                 self.active_devices,
                 self.total_devices,
@@ -401,6 +403,17 @@ class ZigbeeManagerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 ha_active=ha_active,
                 ha_linked=ha_linked,
             )
+            if sent:
+                self._alert_engine.record_send()
+            else:
+                self._alert_engine.requeue_digest(items)
+                await self._schedule_digest_flush()
+
+    async def async_shutdown(self) -> None:
+        """Flush pending digest alerts before integration unload."""
+        self._cancel_digest_flush_timer()
+        if self._alert_engine.digest_pending():
+            await self._async_flush_digest(force=True)
 
     async def _deliver_telegram(
         self,
@@ -411,7 +424,7 @@ class ZigbeeManagerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     ) -> None:
         self._cancel_digest_flush_timer()
         ha_active, ha_linked = self._ha_status_counts()
-        await self.notifier.async_send(
+        sent = await self.notifier.async_send(
             event_type,
             description,
             self.active_devices,
@@ -421,9 +434,10 @@ class ZigbeeManagerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ha_linked=ha_linked,
             critical=critical,
         )
-        self._alert_engine.record_send()
-        if self._alert_engine.digest_pending():
-            await self._schedule_digest_flush()
+        if sent:
+            self._alert_engine.record_send()
+            if self._alert_engine.digest_pending():
+                await self._schedule_digest_flush()
 
     def _ha_context_suffix(self, dev: DeviceState) -> str:
         if not dev.ha_linked:

@@ -57,6 +57,13 @@ def test_network_stale_is_critical():
     assert plan.action == TelegramAction.SEND_CRITICAL
 
 
+def test_device_joined_is_immediate():
+    engine = _engine(minutes_ago=15)
+    engine.record_send()
+    plan = _plan(engine, EVENT_DEVICE_JOINED, subject="0xabc")
+    assert plan.action == TelegramAction.SEND_CRITICAL
+
+
 def test_non_critical_enqueues():
     engine = _engine(minutes_ago=15)
     plan = _plan(engine, EVENT_DEVICE_UNAVAILABLE)
@@ -87,6 +94,18 @@ def test_enqueue_dedup_same_subject():
     items = engine.pop_digest()
     assert len(items) == 1
     assert items[0].description == "second"
+
+
+def test_requeue_digest():
+    engine = _engine(minutes_ago=15)
+    alert = PendingAlert(EVENT_DEVICE_UNAVAILABLE, "0x1", "offline")
+    engine.enqueue(alert)
+    items = engine.pop_digest()
+    assert engine.digest_pending() == 0
+    engine.requeue_digest(items)
+    assert engine.digest_pending() == 1
+    restored = engine.pop_digest()
+    assert restored[0].description == "offline"
 
 
 def test_global_gate_blocks_until_interval():
