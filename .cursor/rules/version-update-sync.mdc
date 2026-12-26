@@ -1,0 +1,56 @@
+---
+description: קומיט, דחיפה ו-GitHub Release אחרי כל עדכון גרסה
+alwaysApply: true
+---
+
+# סנכרון גרסה ל-GitHub + Release ל-HACS
+
+בכל עדכון גרסה של האינטגרציה — בצע קומיט, דחיפה, ו־**GitHub Release מפורסם** מיד בסיום, ללא צורך לבקש אישור נפרד.
+
+בלי Release מפורסם HACS מציג commit hashes במקום מספר גרסה. Tag בלבד **לא** מספיק — חייב להיות Published Release.
+
+## קבצי הגרסה (SSOT)
+
+- מספר הגרסה: `custom_components/zigbee_manager/manifest.json` (שדה `version`, בלי קידומת `v`)
+- מה השתנה: `custom_components/zigbee_manager/changelog.json` — לכל גרסה חובה `date`, `changes_he`, `changes_en`
+- תג ה-Release: `vX.Y.Z` (עם `v`) שמתאים בדיוק ל־`manifest.json`
+- אסור להמציא מספר גרסה או רשימת שינויים במקום אחר (README / חיישן / Release קוראים מהקבצים האלה)
+
+## מתי לבצע
+
+- אחרי bump של `version` ב-`manifest.json`
+- אחרי כל שינוי קוד שמיועד להתקנה אצל המשתמש — חייבים bump + רשומת changelog לאותה גרסה
+- גם אם שינוי הגרסה הוא החלק היחיד בקומיט
+
+## תהליך חובה
+
+1. ודא שהגרסה החדשה תקינה (semver: `MAJOR.MINOR.PATCH`) ושיש לה רשומה מלאה ב-`changelog.json`
+2. הרץ `git status` ו-`git diff` — וודא שרק קבצים רלוונטיים השתנו
+3. צור קומיט עם הודעה שמציינת את הגרסה החדשה
+4. דחף ל-remote
+5. צור GitHub Release מפורסם (לא draft, לא pre-release). הערות ה-Release נלקחות מ-changelog:
+
+```powershell
+python -c "import importlib.util; from pathlib import Path; p=Path('custom_components/zigbee_manager/version.py'); s=importlib.util.spec_from_file_location('zm_version', p); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); Path('release-notes.md').write_text(m.release_notes_markdown(m.manifest_version()), encoding='utf-8')"
+gh release create "vX.Y.Z" --title "Zigbee Manager vX.Y.Z" --notes-file release-notes.md --target main --latest
+```
+
+   - מחק את `release-notes.md` אחרי יצירת ה-Release (לא לקמט אותו)
+   - אחרי `git push` ל-`main` — השתמש ב-`--target main`
+   - הוסף `--latest` כדי שזו תהיה הגרסה האחרונה ב-GitHub/HACS
+   - אם התג כבר קיים: אל תדרוס בכוח; עדכן/תקן לפי הצורך או דווח
+
+6. אשר: הענף up to date, ו-`gh release view vX.Y.Z` מצליח
+
+## סגנון הודעת קומיט
+
+- העדף: `chore: bump version to X.Y.Z`
+- אם העדכון כולל גם שינויי קוד — אפשר לשלב: `feat: ... (vX.Y.Z)` או `fix: ... (vX.Y.Z)`
+
+## חריגים
+
+- **אל תדחוף** עם `--force` ל-main/master
+- **אל תעקוף** hooks (`--no-verify`) אלא אם המשתמש ביקש במפורש
+- **אל תמחק** Releases/tags קיימים בלי בקשה מפורשת
+- אם הדחיפה או יצירת ה-Release נכשלת — דווח למשתמש ועזור לפתור
+- בענף PR שעדיין לא מוזג ל-`main`: אל תפרסם Release; פרסם רק אחרי שהגרסה נמצאת על `main`

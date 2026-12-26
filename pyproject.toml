@@ -1,5 +1,6 @@
 # Home Assistant loads the integration from custom_components/.
 # User-facing release version: custom_components/zigbee_manager/manifest.json
+# What changed in each version: custom_components/zigbee_manager/changelog.json
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

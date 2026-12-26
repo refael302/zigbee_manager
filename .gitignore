@@ -33,3 +33,7 @@ Thumbs.db
 *.log.*
 ops_*.txt
 zigbee_manager_logs/
+
+# Generated at release time
+release-notes.md
+version.txt

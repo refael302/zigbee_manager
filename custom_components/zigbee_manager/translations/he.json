@@ -56,6 +56,9 @@
     "sensor": {
       "system_status": {
         "name": "סטטוס מערכת"
+      },
+      "version": {
+        "name": "גרסה"
       }
     }
   }

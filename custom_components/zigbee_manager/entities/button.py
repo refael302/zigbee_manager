@@ -5,11 +5,11 @@ from __future__ import annotations
 from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from ..const import DOMAIN, NAME
+from ..const import DOMAIN
 from ..coordinator import ZigbeeManagerCoordinator
+from ..device import integration_device_info
 
 
 async def async_setup_entry(
@@ -38,11 +38,7 @@ class ResetDeviceSnapshotButton(ButtonEntity):
         self.coordinator = coordinator
         self._entry = entry
         self._attr_unique_id = f"{entry.entry_id}_reset_device_snapshot"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=entry.title or NAME,
-            manufacturer=NAME,
-        )
+        self._attr_device_info = integration_device_info(entry)
 
     async def async_press(self) -> None:
         """Align the stored baseline with the current live device list."""
