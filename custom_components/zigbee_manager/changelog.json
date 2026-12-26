@@ -1,0 +1,179 @@
+{
+  "0.7.0": {
+    "date": "2026-12-26",
+    "changes_he": [
+      "ניהול גרסאות וריליזים: HACS מציג מספר גרסה במקום commit hash, ואפשר להתקין גרסה ספציפית.",
+      "מספר הגרסה המותקנת מופיע ב-Home Assistant על מכשיר Zigbee Manager ובחיישן Version.",
+      "לכל גרסה יש רשימת שינויים קבועה ביומן הגרסאות, בחיישן Version, ובהערות ה-GitHub Release."
+    ],
+    "changes_en": [
+      "Versioned GitHub Releases so HACS shows a version number instead of a commit hash, and a specific version can be installed.",
+      "The installed version is visible in Home Assistant on the Zigbee Manager device and on a Version sensor.",
+      "Every version has a fixed change list in the changelog, on the Version sensor, and in the GitHub Release notes."
+    ]
+  },
+  "0.6.2": {
+    "date": "2026-06-16",
+    "changes_he": [
+      "תוקן אובדן התראות צימוד בתור ה-digest ובשליחות טלגרם שנכשלו.",
+      "התראת מכשיר הצטרף נשלחת מיד; digest ממתין נשטף ב-reload; שער השליחה מסומן רק אחרי מסירה מוצלחת."
+    ],
+    "changes_en": [
+      "Fixed pairing alerts lost in the digest queue and failed Telegram sends.",
+      "Device-joined alerts send immediately; a pending digest flushes on reload; the send gate is marked only after a successful delivery."
+    ]
+  },
+  "0.6.1": {
+    "date": "2026-06-14",
+    "changes_he": [
+      "תוקנו התראות טלגרם כפולות כשמכשיר נמחק מהרשת.",
+      "הצטרפות/עזיבה מסתמכות על bridge/devices, עם הגנה שאותו אירוע לא ישלח שתי הודעות."
+    ],
+    "changes_en": [
+      "Fixed duplicate Telegram alerts when a device is removed.",
+      "Join/leave uses bridge/devices, and digest flush is guarded so the same event cannot send two messages."
+    ]
+  },
+  "0.6.0": {
+    "date": "2026-06-14",
+    "changes_he": [
+      "נוסף watchdog לרשת קפואה: התראה קריטית כשאין MQTT מאף מכשיר במשך 10 דקות והגשר מדווח online.",
+      "נוסף חיישן System status לבריאות הכללית של הרשת."
+    ],
+    "changes_en": [
+      "Added a network-stale watchdog: a critical alert when no device MQTT arrives for 10 minutes while the bridge reports online.",
+      "Added a System status sensor for overall network health."
+    ]
+  },
+  "0.5.0": {
+    "date": "2026-06-11",
+    "changes_he": [
+      "רשימת המכשירים האחרונה נשמרת בדיסק.",
+      "בהפעלת HA, מכשיר שנעלם מ-Z2M מקבל התראה לכל היותר פעם ביום, עד לחיצה על איפוס רשימת הבסיס.",
+      "נוסף כפתור איפוס רשימת בסיס מכשירים."
+    ],
+    "changes_en": [
+      "The last known device list is persisted on disk.",
+      "On HA startup, a device missing from Z2M alerts at most once per day until Reset device snapshot.",
+      "Added the Reset device snapshot button."
+    ]
+  },
+  "0.4.1": {
+    "date": "2026-06-11",
+    "changes_he": [
+      "הוסר חיישן Bridge uptime; מטא-דאטה של הגשר נשאר במאפייני Total devices."
+    ],
+    "changes_en": [
+      "Removed the Bridge uptime sensor; bridge metadata remains on Total devices attributes."
+    ]
+  },
+  "0.4.0": {
+    "date": "2026-06-11",
+    "changes_he": [
+      "מגבלות קצב הוחלפו ב-digest גלובלי כל 5 דקות.",
+      "דקת חסד בהפעלה ואז סיכום אחד; התראות גשר קריטיות נשלחות מיד.",
+      "הוסרו מאפשרויות ההגדרה מגבלות שעתיות/יומיות/cooldown."
+    ],
+    "changes_en": [
+      "Rate limits were replaced with a global 5-minute digest.",
+      "One-minute startup grace then one summary; critical bridge alerts still send immediately.",
+      "Hourly/daily/cooldown options were removed from config."
+    ]
+  },
+  "0.3.4": {
+    "date": "2026-06-11",
+    "changes_he": [
+      "תוקן תזמון אצוות טלגרם ובטיחות הטיימר מול לולאת האירועים של HA."
+    ],
+    "changes_en": [
+      "Fixed Telegram batch scheduling and timer thread safety against the HA event loop."
+    ]
+  },
+  "0.3.3": {
+    "date": "2026-06-11",
+    "changes_he": [
+      "יומן המערכת מציג רק אירועי אינטגרציה והתראות, בלי לשקף את לוג הגשר של Z2M."
+    ],
+    "changes_en": [
+      "The system log now records only integration events and alerts, without mirroring the Z2M bridge log."
+    ]
+  },
+  "0.3.2": {
+    "date": "2026-06-11",
+    "changes_he": [
+      "תוקנה טעינת האינטגרציה: ייבוא נכון של async_track_point_in_time."
+    ],
+    "changes_en": [
+      "Fixed integration setup by importing async_track_point_in_time correctly."
+    ]
+  },
+  "0.3.1": {
+    "date": "2026-06-11",
+    "changes_he": [
+      "נוספו אייקון ולוגו למותג האינטגרציה ב-Home Assistant וב-HACS."
+    ],
+    "changes_en": [
+      "Added the integration brand icon and logo for Home Assistant and HACS."
+    ]
+  },
+  "0.3.0": {
+    "date": "2026-06-11",
+    "changes_he": [
+      "נוסף אנטי-ספאם לטלגרם: מגבלות שעתיות/יומיות ודקת חסד בהפעלה.",
+      "התראות דומות מקובצות; רעש ממכשירים מדוכא בזמן נפילת גשר; אירועים קריטיים נשלחים עם הפניה ליומן."
+    ],
+    "changes_en": [
+      "Added Telegram anti-spam: hourly/daily limits and startup grace.",
+      "Similar alerts are batched; per-device noise is suppressed during a bridge outage; critical events include a pointer to the system log."
+    ]
+  },
+  "0.2.3": {
+    "date": "2026-06-11",
+    "changes_he": [
+      "תוקנה קריאת מאזין רישום הישויות: העברת entity_ids ונרמול מזהים לאותיות קטנות."
+    ],
+    "changes_en": [
+      "Fixed the entity registry listener call: pass entity_ids and normalize IDs to lowercase."
+    ]
+  },
+  "0.2.2": {
+    "date": "2026-06-11",
+    "changes_he": [
+      "תוקן שם פרמטר ב-API של רישום הישויות: include_disabled_entities."
+    ],
+    "changes_en": [
+      "Fixed the entity registry API parameter name: include_disabled_entities."
+    ]
+  },
+  "0.2.1": {
+    "date": "2026-06-11",
+    "changes_he": [
+      "שופר קישור מכשירי MQTT לפי IEEE, שם ידידותי ו-unique_id.",
+      "ישויות מושבתות נחשבות לא זמינות ב-HA; עדכוני רישום מפעילים התראת חוסר התאמה מיידית."
+    ],
+    "changes_en": [
+      "Improved MQTT device matching by IEEE, friendly name, and unique_id.",
+      "Disabled entities count as HA-unavailable; registry updates trigger an immediate mismatch alert."
+    ]
+  },
+  "0.2.0": {
+    "date": "2026-06-11",
+    "changes_he": [
+      "נוספה הצלבה מול מכשירי MQTT ב-Home Assistant וחיישן Active devices (HA).",
+      "התראות טלגרם מציגות סטטוס Z2M ו-HA; נוספו התראות חוסר התאמה."
+    ],
+    "changes_en": [
+      "Added a cross-check against Home Assistant MQTT devices and the Active devices (HA) sensor.",
+      "Telegram alerts show Z2M and HA status; mismatch notifications were added."
+    ]
+  },
+  "0.1.0": {
+    "date": "2026-06-11",
+    "changes_he": [
+      "גרסה ראשונה: ניטור רשת Zigbee2MQTT דרך MQTT, חיישני ניטור, והתראות טלגרם בעברית."
+    ],
+    "changes_en": [
+      "Initial release: Zigbee2MQTT network monitoring over MQTT, monitoring sensors, and Hebrew Telegram alerts."
+    ]
+  }
+}

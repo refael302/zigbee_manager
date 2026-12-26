@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`zigbee_manager` is a Home Assistant custom integration (HACS-installable, `hacs.json`) that monitors a Zigbee2MQTT (Z2M) network over MQTT and sends Hebrew Telegram alerts (device joined/removed/unavailable/silent, bridge down/up, network stale, Z2M-vs-HA mismatch). It is a monitoring layer only — it creates sensors and one button, not device entities. User-facing docs are in `README.md`; release version lives in `custom_components/zigbee_manager/manifest.json`.
+`zigbee_manager` is a Home Assistant custom integration (HACS-installable, `hacs.json`) that monitors a Zigbee2MQTT (Z2M) network over MQTT and sends Hebrew Telegram alerts (device joined/removed/unavailable/silent, bridge down/up, network stale, Z2M-vs-HA mismatch). It is a monitoring layer only — it creates sensors and one button, not device entities. User-facing docs are in `README.md`; release version lives in `custom_components/zigbee_manager/manifest.json`; what changed in each version lives in `custom_components/zigbee_manager/changelog.json`.
 
 ## Commands
 
@@ -34,5 +34,7 @@ Tests only cover the pure modules (alert engine, registry, snapshot, ha_status, 
 ## Repo conventions
 
 - `.cursor/rules/auto-git-commit.mdc` expects: after code changes, review `git status/diff`, stage only relevant files (never secrets, `*.log`, `ops_*.txt`, `.pytest_cache/`), commit with a concise 1–2 sentence "why" message, and `git push origin main` — unless the task was read-only or the user said not to. Use PowerShell-compatible commands (no bash heredocs).
+- `.cursor/rules/version-update-sync.mdc`: every user-facing change bumps `manifest.json`, adds a bilingual `changelog.json` entry, and after the version is on `main` a published GitHub Release `vX.Y.Z` is required so HACS shows the version number. `.github/workflows/release.yml` creates that release from `changelog.json` when `main` changes version files.
+- Installed version is shown in HA on the device (`sw_version`) and `sensor.*_version` (changes + history from `changelog.json`). Read the version only via `version.py`.
 - `push_to_github.bat` / `pull_from_github.bat` / `commit-msg.ps1` are interactive Windows helpers; don't invoke them from automation.
 - User-facing alert text is Hebrew; keep new alert messages consistent with `alert_format.py`.

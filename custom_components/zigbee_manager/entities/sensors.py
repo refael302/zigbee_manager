@@ -6,14 +6,16 @@ from typing import Any
 
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from ..const import DOMAIN, LOG_STATE_MAX_LEN, NAME, REGISTRY_ATTR_DEVICE_LIMIT
+from ..const import DOMAIN, LOG_STATE_MAX_LEN, REGISTRY_ATTR_DEVICE_LIMIT
 from ..coordinator import ZigbeeManagerCoordinator
+from ..device import integration_device_info
 from ..ha_status import MISMATCH_NONE, classify_ha_mismatch
+from ..version import changelog_history, manifest_version, version_notes
 
 
 async def async_setup_entry(
@@ -33,6 +35,7 @@ async def async_setup_entry(
             ActiveDevicesHaSensor(coordinator, entry),
             DeviceRegistrySensor(coordinator, entry),
             SystemLogSensor(coordinator, entry),
+            IntegrationVersionSensor(entry),
         ]
     )
 
@@ -57,11 +60,7 @@ class ZigbeeManagerSensorBase(
         self._attr_name = name
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_icon = icon
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=entry.title or NAME,
-            manufacturer=NAME,
-        )
+        self._attr_device_info = integration_device_info(entry)
 
 
 class TotalDevicesSensor(ZigbeeManagerSensorBase):
@@ -278,4 +277,39 @@ class SystemLogSensor(ZigbeeManagerSensorBase):
                 "device_snapshot_baseline", 0
             ),
             "alerts": self.coordinator.log.entries(),
+        }
+
+
+class IntegrationVersionSensor(SensorEntity):
+    """Installed Zigbee Manager version, with what changed in this and past versions."""
+
+    _attr_has_entity_name = True
+    _attr_name = "Version"
+    _attr_translation_key = "version"
+    _attr_icon = "mdi:tag-outline"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_should_poll = False
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        self._attr_unique_id = f"{entry.entry_id}_version"
+        self._attr_device_info = integration_device_info(entry)
+
+    def _language(self) -> str:
+        hass = self.hass
+        if hass is None:
+            return "en"
+        return str(getattr(hass.config, "language", None) or "en")
+
+    @property
+    def native_value(self) -> str:
+        return manifest_version()
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        language = self._language()
+        notes = version_notes(language=language)
+        return {
+            "date": notes.get("date"),
+            "changes": notes.get("changes") or [],
+            "history": changelog_history(language),
         }

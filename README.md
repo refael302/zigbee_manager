@@ -4,6 +4,8 @@ A Home Assistant custom integration that monitors your **Zigbee2MQTT** network a
 
 This integration is a monitoring and alerting layer. It does not create device entities (lights, switches, etc.) — that remains the job of the regular Zigbee2MQTT/MQTT integration.
 
+**Version:** see [`custom_components/zigbee_manager/manifest.json`](custom_components/zigbee_manager/manifest.json) (`version` field). What changed in each version is listed in [`custom_components/zigbee_manager/changelog.json`](custom_components/zigbee_manager/changelog.json).
+
 ## Sensors
 
 | Entity | State | Notable attributes |
@@ -14,6 +16,7 @@ This integration is a monitoring and alerting layer. It does not create device e
 | `sensor.zigbee_manager_active_devices_ha` | Devices with available MQTT entities in HA | `not_linked_in_ha`, `ha_inactive_devices`, `mismatch_devices` |
 | `sensor.zigbee_manager_device_registry` | Device count | `devices` — per-device dict: IEEE, vendor, model, type, availability, `last_seen`, interview state |
 | `sensor.zigbee_manager_system_log` | Latest alert / bridge log line | `alerts` — recent history (up to 50 records) |
+| `sensor.zigbee_manager_version` | Installed integration version (e.g. `0.7.0`) | `date`, `changes` — what changed in this version; `history` — every past version and its changes |
 
 ## Button
 
@@ -86,6 +89,13 @@ advanced:
 1. HACS → Integrations → ⋮ → Custom repositories.
 2. Add `https://github.com/refael302/zigbee_manager` as an Integration.
 3. Install **Zigbee Manager** and restart Home Assistant.
+
+Updates are published as **GitHub Releases** (tag `vX.Y.Z`, matching `manifest.json`). HACS shows those version numbers and the release notes (what changed). Without a published release it falls back to commit hashes.
+
+After install or update, confirm the version in Home Assistant:
+
+- Device **Zigbee Manager** → firmware/software version
+- Sensor **Version** (`sensor.zigbee_manager_version`) — state is the version number; attributes list what changed in this version and the full history
 
 ### Manual
 

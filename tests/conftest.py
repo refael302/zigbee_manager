@@ -29,6 +29,7 @@ def _ensure_zigbee_manager_pkg() -> None:
     sys.modules["zigbee_manager"] = pkg
 
     load_file("zigbee_manager.const", zm_root / "const.py")
+    load_file("zigbee_manager.version", zm_root / "version.py")
     load_file("zigbee_manager.device_registry", zm_root / "device_registry.py")
     load_file("zigbee_manager.integration_log", zm_root / "integration_log.py")
     load_file("zigbee_manager.alert_format", zm_root / "alert_format.py")
